@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- B shell only: Sky's The Limit Cat2 submission UI. No agent-manifest/peer UI here. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DraftRoom — Fearless Draft room + macro scouting report (synthetic demo)</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.5}pre{background:#111;color:#eee;padding:1rem;overflow:auto;border-radius:8px;white-space:pre-wrap}button{padding:.5rem 1rem;margin:.25rem;cursor:pointer}.warn{color:#b45309;font-weight:600}</style></head>
+<body>
+<h1>DraftRoom</h1>
+<p>A <strong>Fearless Draft</strong> room for best-of-5 series: heroes picked in an earlier
+game are locked for everyone in later games. Every recommendation shows its transparent
+weight breakdown, risk flag and evidence rows — no black box, no LLM key required.</p>
+<p class="warn">Demo data is synthetic (labelled synthetic-demo), not GRID/professional data.</p>
+<label>Opponent <select id="opp"><option value="demo-falcons">Demo Falcons (synthetic)</option><option value="demo-turtles">Demo Turtles (synthetic)</option></select></label>
+<div>
+<button id="game1">Play demo game 1 (10 picks) &amp; finish</button>
+<button id="locked">Try re-picking a Fearless-locked hero</button>
+<button id="report">One-click scouting report (Markdown)</button>
+<button id="weights">Show normalised weights</button>
+</div>
+<pre id="out">Pick an action. State is kept in this page; reload to reset the series.</pre>
+<script type="module">
+import { FearlessSeries, reportMarkdown, normaliseWeights } from "../src/draftroom.js";
+const out = document.getElementById("out");
+const show = (x) => out.textContent = typeof x === "string" ? x : JSON.stringify(x, null, 2);
+let series = new FearlessSeries({ bestOf: 5 });
+document.getElementById("game1").onclick = () => {
+  series = new FearlessSeries({ bestOf: 5 });
+  ["aatrox","leesin","ahri","kaisa","rakan"].forEach(id => series.pick("blue", id));
+  ["ksante","sejuani","azir","zeri","lulu"].forEach(id => series.pick("red", id));
+  show(series.finishGame());
+};
+document.getElementById("locked").onclick = () => {
+  try { show(series.pick("blue", "aatrox")); }
+  catch (e) { show("Guard correctly rejected the pick: " + e.message + "\n\n" + JSON.stringify(series.state(), null, 2)); }
+};
+document.getElementById("report").onclick = () =>
+  show(reportMarkdown({ opponentId: document.getElementById("opp").value, series }));
+document.getElementById("weights").onclick = () => show(normaliseWeights());
+</script></body></html>
