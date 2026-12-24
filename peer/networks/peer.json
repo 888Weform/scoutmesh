@@ -1,0 +1,1 @@
+{"frontAgent":"front_scout","id":"peer-macro","tools":[{"instructions":"Peer entry point for macro planning demos.","name":"front_scout","tools":["macro_planner"]},{"instructions":"Phase-by-phase macro directives derived from opponent tempo.","name":"macro_planner","tools":[]}]}
