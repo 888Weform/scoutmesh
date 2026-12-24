@@ -1,0 +1,1 @@
+{"capabilities":["macro-planning"],"dataLabel":"synthetic-demo","description":"Independent peer site used to demonstrate consent-gated cross-site loading. Synthetic demo data.","name":"ScoutMesh Peer Demo","networks":[{"frontAgent":"front_scout","id":"peer-macro","url":"networks/peer.json"}],"runtime":"../src/runtime.js","version":"0.1.0"}
