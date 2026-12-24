@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScoutMesh — scouting agent network (synthetic demo)</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.5}pre{background:#111;color:#eee;padding:1rem;overflow:auto;border-radius:8px}button{padding:.5rem 1rem;margin:.25rem;cursor:pointer}.warn{color:#b45309;font-weight:600}</style></head>
+<body>
+<h1>ScoutMesh</h1>
+<p>Esports scouting agent network other agent sites can load and call — with user consent, private notes never leaving the browser, and no LLM key required.</p>
+<p class="warn">Demo data is synthetic (labelled synthetic-demo), not GRID/professional data.</p>
+<p>Developer harness (both shells). Submission UIs are separate:
+<a href="a/">A — ScoutMesh agent site</a> · <a href="b/">B — DraftRoom Fearless room</a></p>
+<label>Opponent <select id="opp"><option value="demo-falcons">Demo Falcons (synthetic)</option><option value="demo-turtles">Demo Turtles (synthetic)</option></select></label>
+<div>
+<button id="run">Run scout chain (front_scout)</button>
+<button id="conf">Conformance self-check</button>
+<button id="peerNo">Load peer without consent</button>
+<button id="peerYes">Load peer with consent</button>
+<button id="report">DraftRoom report (Markdown)</button>
+</div>
+<pre id="out">Pick an action. Serve over HTTP (npm run serve) — ES modules do not load from file://.</pre>
+<script type="module">
+import { runFrontAgent, loadPeer } from "./src/runtime.js";
+import { conformanceCheck } from "./src/conformance.js";
+import { FearlessSeries, reportMarkdown } from "./src/draftroom.js";
+const out = document.getElementById("out");
+const show = (x) => out.textContent = typeof x === "string" ? x : JSON.stringify(x, null, 2);
+const getJson = async (u) => (await fetch(u)).json();
+document.getElementById("run").onclick = async () => {
+  const network = await getJson("networks/scoutmesh.json");
+  show(runFrontAgent(network, { intent: "scout_report", args: { opponentId: document.getElementById("opp").value } }));
+};
+document.getElementById("conf").onclick = async () => show(conformanceCheck({
+  manifest: await getJson("agent-manifest.json"), network: await getJson("networks/scoutmesh.json"),
+  peerManifest: await getJson("peer/agent-manifest.json") }));
+const peer = async (consent) => show(loadPeer({
+  peerManifest: await getJson("peer/agent-manifest.json"), consent,
+  slyData: { privateNotes: "(stays in this browser)", publicTag: "coach" }, shareFields: [] }));
+document.getElementById("peerNo").onclick = () => peer(false);
+document.getElementById("peerYes").onclick = () => peer(true);
+document.getElementById("report").onclick = () => {
+  const s = new FearlessSeries({ bestOf: 5 });
+  ["aatrox","leesin","ahri","kaisa","rakan"].forEach(id => s.pick("blue", id));
+  ["ksante","sejuani","azir","zeri","lulu"].forEach(id => s.pick("red", id));
+  s.finishGame();
+  show(reportMarkdown({ opponentId: document.getElementById("opp").value, series: s }));
+};
+</script></body></html>
